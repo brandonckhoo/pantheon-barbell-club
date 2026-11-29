@@ -571,52 +571,76 @@ dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
         bar.add(pg); plates.push(pg);
       });
 
-      // ===== lifter: bronze statue that squats and grows =====
-      const bronze = new T.MeshStandardMaterial({color:0xc08436, metalness:.85, roughness:.3});
-      const trunks = new T.MeshStandardMaterial({color:0x8e1209, metalness:0, roughness:.6, envMapIntensity:.4});
-      const crestM = new T.MeshStandardMaterial({color:0xb3170c, metalness:0, roughness:.7, envMapIntensity:.3});
+      // ===== lifter: human bodybuilder who squats and grows =====
+      const skin = new T.MeshStandardMaterial({color:0xa96a43, metalness:0, roughness:.5, envMapIntensity:.5});
+      const shortsM = new T.MeshStandardMaterial({color:0x161414, metalness:0, roughness:.8, envMapIntensity:.3});
+      const beltM = new T.MeshStandardMaterial({color:0x5a3418, metalness:.1, roughness:.6, envMapIntensity:.4});
+      const hairM = new T.MeshStandardMaterial({color:0x1c120c, metalness:0, roughness:.9});
+      const shoeM = new T.MeshStandardMaterial({color:0xe9e4dc, metalness:0, roughness:.7, envMapIntensity:.4});
       const lf = new T.Group(); const lifterZ = 3.0; lf.position.z = lifterZ; rig.add(lf);
       const UP = new T.Vector3(0,1,0), V = (x,y,z) => new T.Vector3(x,y,z);
       const mk = (geo, m) => { const o = new T.Mesh(geo, m); lf.add(o); return o; };
-      const limbGeo = (r1, r2) => new T.CylinderGeometry(r1, r2, 1, 20);
+      const lathe = prof => new T.LatheGeometry(prof.map(([r,y]) => new T.Vector2(Math.max(r,.001), y)), 24);
       const ball = r => new T.SphereGeometry(r, 24, 16);
       const place = (o, a, b) => { const d = b.clone().sub(a), L = d.length(); o.position.copy(a).addScaledVector(d, .5); o.quaternion.setFromUnitVectors(UP, d.normalize()); o.scale.y = L; };
+      const placeBase = (o, a, b) => { const d = b.clone().sub(a), L = d.length(); o.position.copy(a); o.quaternion.setFromUnitVectors(UP, d.normalize()); o.scale.y = L; };
+      // shapes (unit height, base at y=0 for lathe)
+      const torsoG = lathe([[0,0],[.82,0],[.84,.12],[.9,.3],[1.08,.5],[1.36,.7],[1.45,.82],[1.38,.9],[1.05,.97],[.5,1],[0,1]]);
+      const thighG = lathe([[0,0],[.5,0],[.62,.2],[.74,.55],[.8,.8],[.78,1],[0,1]]);        // knee -> hip
+      const shinG  = lathe([[0,0],[.3,0],[.36,.25],[.5,.62],[.54,.78],[.46,1],[0,1]]);       // ankle -> knee, calf near top
+      const uarmG  = lathe([[0,0],[.36,0],[.44,.25],[.5,.5],[.44,.78],[.4,1],[0,1]]);        // shoulder -> elbow, biceps mid
+      const farmG  = lathe([[0,0],[.3,0],[.36,.2],[.33,.6],[.24,1],[0,1]]);                  // elbow -> hand
+      const neckG  = lathe([[0,0],[.62,0],[.48,.5],[.42,1],[0,1]]);
       const body = {
-        torso: mk(limbGeo(1.6, .88), bronze), pelvis: mk(ball(1), trunks), head: mk(ball(.66), bronze), neck: mk(limbGeo(.38,.42), bronze),
-        crest: mk(new T.CylinderGeometry(.72,.72,.16,28,1,false,0,Math.PI), crestM)
+        torso: mk(torsoG, skin), shorts: mk(ball(1), shortsM), belt: mk(new T.CylinderGeometry(1, 1, 1, 28, 1, true), beltM),
+        neck: mk(neckG, skin), traps: mk(ball(1), skin), head: mk(ball(.56), skin),
+        hair: mk(new T.SphereGeometry(.6, 24, 12, 0, Math.PI*2, 0, Math.PI*.42), hairM),
+        nose: mk(new T.ConeGeometry(.09, .22, 8), skin)
       };
+      body.belt.material.side = T.DoubleSide;
       const sides = [-1,1].map(sx => ({sx,
-        thigh: mk(limbGeo(.6, .78), trunks), shin: mk(limbGeo(.42, .55), bronze), foot: mk(new T.BoxGeometry(.55,.35,1.4), bronze),
-        knee: mk(ball(.5), bronze), uarm: mk(limbGeo(.4, .46), bronze), farm: mk(limbGeo(.3, .36), bronze), delt: mk(ball(.55), bronze), elbow: mk(ball(.36), bronze), hand: mk(ball(.32), bronze)
+        thigh: mk(thighG, skin), leg: mk(new T.CylinderGeometry(.84, .8, 1, 20), shortsM), shin: mk(shinG, skin),
+        shoe: mk(new T.BoxGeometry(.6,.42,1.35), shoeM), knee: mk(ball(.46), skin),
+        uarm: mk(uarmG, skin), farm: mk(farmG, skin), delt: mk(ball(.56), skin), pec: mk(ball(.7), skin), elbow: mk(ball(.33), skin), hand: mk(new T.BoxGeometry(.4,.34,.44), skin)
       }));
-      const Ls = 2.7, Lt = 2.7, Lto = 3.3, ankY = floorY + .45;
+      const Ls = 2.7, Lt = 2.75, Lto = 3.3, ankY = floorY + .55;
       let phase = 0, lastT = 0;
       const pose = (q, m) => {
-        const a = .61 * q, b = 1.75 * q;
+        const a = .61 * q, b = 1.72 * q;
         const c = Math.asin(Math.max(-1, Math.min(1, (Lt*Math.sin(b) - Ls*Math.sin(a)) / Lto)));
-        let hipC = V(0,0,0);
+        const hipC = V(0,0,0);
         sides.forEach(sd => {
           const x = sd.sx;
-          const ank = V(x*1.0, ankY, 0), knee = V(x*1.25, ankY + Ls*Math.cos(a), Ls*Math.sin(a)), hip = V(x*.72, knee.y + Lt*Math.cos(b), knee.z - Lt*Math.sin(b));
-          place(sd.shin, ank, knee); place(sd.thigh, knee, hip);
-          sd.foot.position.set(x*1.0, floorY + .18, .35);
-          sd.knee.position.copy(knee);
-          sd.thigh.scale.x = sd.thigh.scale.z = m; sd.shin.scale.x = sd.shin.scale.z = .9 + m*.1; sd.knee.scale.setScalar(.9 + m*.1);
-          hipC.add(hip.multiplyScalar(.5)); sd._hip = hip;
+          const ank = V(x*1.0, ankY, 0), knee = V(x*1.3, ankY + Ls*Math.cos(a), Ls*Math.sin(a)), hip = V(x*.7, knee.y + Lt*Math.cos(b), knee.z - Lt*Math.sin(b));
+          placeBase(sd.shin, ank, knee); sd.shin.scale.x = sd.shin.scale.z = .92 + m*.08;
+          placeBase(sd.thigh, knee, hip); sd.thigh.scale.x = sd.thigh.scale.z = m;
+          const mid = knee.clone().lerp(hip, .62); place(sd.leg, mid, hip.clone().lerp(knee, -.08)); sd.leg.scale.x = sd.leg.scale.z = m * 1.02;
+          sd.shoe.position.set(x*1.0, floorY + .21, .3);
+          sd.knee.position.copy(knee); sd.knee.scale.setScalar(.92 + m*.08);
+          hipC.addScaledVector(hip, .5);
         });
-        const dir = V(0, Math.cos(c), Math.sin(c)), sh = hipC.clone().addScaledVector(dir, Lto);
-        place(body.torso, hipC, sh); body.torso.scale.x = 1.05 * m; body.torso.scale.z = .62 * (.85 + m*.15);
-        body.pelvis.position.copy(hipC).addScaledVector(dir, .25); body.pelvis.scale.set(1.05*(.9+m*.1), .75, .7);
-        const nk = sh.clone().addScaledVector(dir, .45);
-        place(body.neck, sh, nk); body.neck.scale.x = body.neck.scale.z = .9 + m*.25;
-        body.head.position.copy(sh).addScaledVector(dir, 1.05);
-        body.crest.position.copy(body.head.position).add(V(0,.42,-.05)); body.crest.rotation.set(0, 0, Math.PI/2); body.crest.rotation.y = Math.PI/2;
-        const barP = sh.clone().add(V(0, .3, -.5));
+        const dir = V(0, Math.cos(c), Math.sin(c)), fwd = V(0, -Math.sin(c), Math.cos(c)), sh = hipC.clone().addScaledVector(dir, Lto);
+        const tBase = hipC.clone().addScaledVector(dir, .15);
+        placeBase(body.torso, tBase, sh.clone().addScaledVector(dir, .35)); body.torso.scale.x = .98 * m; body.torso.scale.z = .66 * (.82 + m*.18);
+        body.shorts.position.copy(hipC).addScaledVector(dir, .2); body.shorts.quaternion.setFromUnitVectors(UP, dir); body.shorts.scale.set(1.0*(.9+m*.1), .62, .72);
+        const bc = hipC.clone().addScaledVector(dir, .78); place(body.belt, bc.clone().addScaledVector(dir,-.3), bc.clone().addScaledVector(dir,.3));
+        body.belt.scale.x = .92 * (.9 + m*.1); body.belt.scale.z = .62 * (.9 + m*.1);
+        const nb = sh.clone().addScaledVector(dir, .2);
+        placeBase(body.neck, nb, nb.clone().addScaledVector(dir, .62)); body.neck.scale.x = body.neck.scale.z = .9 + m*.2;
+        body.traps.position.copy(sh).addScaledVector(dir, .3).addScaledVector(fwd, -.1); body.traps.quaternion.setFromUnitVectors(UP, dir); body.traps.scale.set(1.15*m, .45, .6);
+        const hc = sh.clone().addScaledVector(dir, 1.15).addScaledVector(fwd, .08);
+        body.head.position.copy(hc); body.head.quaternion.setFromUnitVectors(UP, dir); body.head.scale.set(.92, 1.12, 1);
+        body.hair.position.copy(hc).addScaledVector(dir, .08).addScaledVector(fwd, -.04); body.hair.quaternion.setFromUnitVectors(UP, dir);
+        body.nose.position.copy(hc).addScaledVector(fwd, .56).addScaledVector(dir, -.05); body.nose.quaternion.setFromUnitVectors(UP, fwd);
+        const barP = sh.clone().addScaledVector(dir, .32).addScaledVector(fwd, -.55);
         sides.forEach(sd => {
-          const x = sd.sx, s0 = V(x*1.3*(.9+m*.12), sh.y - .15, sh.z), hand = V(x*2.45, barP.y, barP.z), el = V(x*2.05, sh.y - 1.05, sh.z - .75);
-          sd.delt.position.copy(s0); sd.delt.scale.setScalar(.85 + m*.3);
-          place(sd.uarm, s0, el); sd.uarm.scale.x = sd.uarm.scale.z = m;
-          place(sd.farm, el, hand); sd.farm.scale.x = sd.farm.scale.z = .9 + m*.15;
+          const x = sd.sx;
+          const s0 = sh.clone().add(V(x*1.38*(.88+m*.12), 0, 0)).addScaledVector(dir, -.05);
+          const hand = V(x*2.5, barP.y, barP.z), el = V(x*2.15, sh.y - 1.15, sh.z - .7);
+          sd.delt.position.copy(s0); sd.delt.scale.set(.85 + m*.3, .8 + m*.2, .8 + m*.2);
+          sd.pec.position.copy(sh).add(V(x*.62, 0, 0)).addScaledVector(dir, -.55).addScaledVector(fwd, .42); sd.pec.quaternion.setFromUnitVectors(UP, dir); sd.pec.scale.set(.78*m, .5, .32 + m*.08);
+          placeBase(sd.uarm, s0, el); sd.uarm.scale.x = sd.uarm.scale.z = m;
+          placeBase(sd.farm, el, hand); sd.farm.scale.x = sd.farm.scale.z = .92 + m*.1;
           sd.elbow.position.copy(el); sd.hand.position.copy(hand);
         });
         bar.position.set(0, barP.y, lifterZ + barP.z);
