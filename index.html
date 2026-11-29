@@ -507,6 +507,7 @@ dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
       scene.add(new T.AmbientLight(0xffffff, .25));
       const key = new T.DirectionalLight(0xffe2c0, 2.2); key.position.set(5,8,6); scene.add(key);
       const rim = new T.DirectionalLight(0xe2531b, 1.6); rim.position.set(-6,2,-5); scene.add(rim);
+      const fill = new T.DirectionalLight(0xfff0dc, 1.3); fill.position.set(2,4,14); scene.add(fill);
 
       const chrome = new T.MeshStandardMaterial({color:0xdddddd, metalness:1, roughness:.18});
       const knurl = new T.MeshStandardMaterial({color:0xb8b8b8, metalness:1, roughness:.45});
@@ -531,9 +532,9 @@ dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
         box(.6, .6, 4.4, steel, sx * 5.1, floorY + .3, 0);                    // base feet
         box(.6, .6, 4.4, steel, sx * 5.1, floorY + 13.7, 0);                  // top side rail
         // J-hook
-        box(.5, .9, .5, steel, sx * 5.1, -.55, 2.35);
-        box(.5, .35, .9, steel, sx * 5.1, -.35, 2.75);
-        box(.5, .7, .25, steel, sx * 5.1, .1, 3.1);
+        box(.5, .9, .5, steel, sx * 5.1, -.55, .6);
+        box(.5, .35, .9, steel, sx * 5.1, -.35, 1.0);
+        box(.5, .7, .25, steel, sx * 5.1, .1, 1.35);
         // safety arm
         box(.45, .45, 6.5, steel, sx * 5.1, -4.4, 1.2);
       });
@@ -546,7 +547,7 @@ dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
       rg.addColorStop(0,'rgba(0,0,0,.65)'); rg.addColorStop(1,'rgba(0,0,0,0)'); sg.fillStyle = rg; sg.fillRect(0,0,128,128);
       const shadow = new T.Mesh(new T.PlaneGeometry(34, 14), new T.MeshBasicMaterial({map:new T.CanvasTexture(sc), transparent:true, depthWrite:false}));
       shadow.rotation.x = -Math.PI/2; shadow.position.y = floorY - .32; rig.add(shadow);
-      bar.position.z = 2.75;
+
       const cyl = (r, len, mat, x=0, seg=48) => { const m = new T.Mesh(new T.CylinderGeometry(r, r, len, seg), mat); m.rotation.z = Math.PI/2; m.position.x = x; bar.add(m); return m; };
       cyl(.14, 13, knurl);
       [-1,1].forEach(sd => {
@@ -569,6 +570,58 @@ dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
         pg.userData = {i, sd, home};
         bar.add(pg); plates.push(pg);
       });
+
+      // ===== lifter: bronze statue that squats and grows =====
+      const bronze = new T.MeshStandardMaterial({color:0xc08436, metalness:.85, roughness:.3});
+      const trunks = new T.MeshStandardMaterial({color:0x8e1209, metalness:0, roughness:.6, envMapIntensity:.4});
+      const crestM = new T.MeshStandardMaterial({color:0xb3170c, metalness:0, roughness:.7, envMapIntensity:.3});
+      const lf = new T.Group(); const lifterZ = 3.0; lf.position.z = lifterZ; rig.add(lf);
+      const UP = new T.Vector3(0,1,0), V = (x,y,z) => new T.Vector3(x,y,z);
+      const mk = (geo, m) => { const o = new T.Mesh(geo, m); lf.add(o); return o; };
+      const limbGeo = (r1, r2) => new T.CylinderGeometry(r1, r2, 1, 20);
+      const ball = r => new T.SphereGeometry(r, 24, 16);
+      const place = (o, a, b) => { const d = b.clone().sub(a), L = d.length(); o.position.copy(a).addScaledVector(d, .5); o.quaternion.setFromUnitVectors(UP, d.normalize()); o.scale.y = L; };
+      const body = {
+        torso: mk(limbGeo(1.6, .88), bronze), pelvis: mk(ball(1), trunks), head: mk(ball(.66), bronze), neck: mk(limbGeo(.38,.42), bronze),
+        crest: mk(new T.CylinderGeometry(.72,.72,.16,28,1,false,0,Math.PI), crestM)
+      };
+      const sides = [-1,1].map(sx => ({sx,
+        thigh: mk(limbGeo(.6, .78), trunks), shin: mk(limbGeo(.42, .55), bronze), foot: mk(new T.BoxGeometry(.55,.35,1.4), bronze),
+        knee: mk(ball(.5), bronze), uarm: mk(limbGeo(.4, .46), bronze), farm: mk(limbGeo(.3, .36), bronze), delt: mk(ball(.55), bronze), elbow: mk(ball(.36), bronze), hand: mk(ball(.32), bronze)
+      }));
+      const Ls = 2.7, Lt = 2.7, Lto = 3.3, ankY = floorY + .45;
+      let phase = 0, lastT = 0;
+      const pose = (q, m) => {
+        const a = .61 * q, b = 1.75 * q;
+        const c = Math.asin(Math.max(-1, Math.min(1, (Lt*Math.sin(b) - Ls*Math.sin(a)) / Lto)));
+        let hipC = V(0,0,0);
+        sides.forEach(sd => {
+          const x = sd.sx;
+          const ank = V(x*1.0, ankY, 0), knee = V(x*1.25, ankY + Ls*Math.cos(a), Ls*Math.sin(a)), hip = V(x*.72, knee.y + Lt*Math.cos(b), knee.z - Lt*Math.sin(b));
+          place(sd.shin, ank, knee); place(sd.thigh, knee, hip);
+          sd.foot.position.set(x*1.0, floorY + .18, .35);
+          sd.knee.position.copy(knee);
+          sd.thigh.scale.x = sd.thigh.scale.z = m; sd.shin.scale.x = sd.shin.scale.z = .9 + m*.1; sd.knee.scale.setScalar(.9 + m*.1);
+          hipC.add(hip.multiplyScalar(.5)); sd._hip = hip;
+        });
+        const dir = V(0, Math.cos(c), Math.sin(c)), sh = hipC.clone().addScaledVector(dir, Lto);
+        place(body.torso, hipC, sh); body.torso.scale.x = 1.05 * m; body.torso.scale.z = .62 * (.85 + m*.15);
+        body.pelvis.position.copy(hipC).addScaledVector(dir, .25); body.pelvis.scale.set(1.05*(.9+m*.1), .75, .7);
+        const nk = sh.clone().addScaledVector(dir, .45);
+        place(body.neck, sh, nk); body.neck.scale.x = body.neck.scale.z = .9 + m*.25;
+        body.head.position.copy(sh).addScaledVector(dir, 1.05);
+        body.crest.position.copy(body.head.position).add(V(0,.42,-.05)); body.crest.rotation.set(0, 0, Math.PI/2); body.crest.rotation.y = Math.PI/2;
+        const barP = sh.clone().add(V(0, .3, -.5));
+        sides.forEach(sd => {
+          const x = sd.sx, s0 = V(x*1.3*(.9+m*.12), sh.y - .15, sh.z), hand = V(x*2.45, barP.y, barP.z), el = V(x*2.05, sh.y - 1.05, sh.z - .75);
+          sd.delt.position.copy(s0); sd.delt.scale.setScalar(.85 + m*.3);
+          place(sd.uarm, s0, el); sd.uarm.scale.x = sd.uarm.scale.z = m;
+          place(sd.farm, el, hand); sd.farm.scale.x = sd.farm.scale.z = .9 + m*.15;
+          sd.elbow.position.copy(el); sd.hand.position.copy(hand);
+        });
+        bar.position.set(0, barP.y, lifterZ + barP.z);
+      };
+      pose(0, 1);
       rig.rotation.set(.12, -.45, 0);
 
       let narrow = false;
@@ -598,6 +651,11 @@ dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
           pl.visible = k > 0.001;
           pl.rotation.x = (1 - e) * 1.4 * sd;
         });
+        const dt = Math.min(.05, t - lastT); lastT = t;
+        const full3 = Math.floor(loaded + .001);
+        phase += dt * (Math.PI * 2) / (2.2 + full3 * .45);
+        const q = reduce ? 0 : (1 - Math.cos(phase)) / 2 * (.55 + Math.min(4, loaded) * .1);
+        pose(q, 1 + loaded * .13);
         rig.rotation.y = (narrow ? -.7 : -.5) + sm * (narrow ? .45 : .7) + (reduce ? 0 : Math.sin(t * .35) * .04);
         rig.rotation.x = .12;
         renderer.render(scene, cam);
