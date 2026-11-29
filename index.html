@@ -206,6 +206,31 @@ dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
 .dlg .row{display:flex;gap:10px;flex-wrap:wrap}
 .note{font-size:13px;color:var(--mute);margin-top:12px;min-height:1em}
 
+
+/* 3D bar scene */
+.bar3d{position:relative;height:340vh;background:#120c08;color:#f3e8d6}
+.bar3d .stick{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:center}
+.bar3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bar3d .glow{position:absolute;right:-10%;top:10%;width:80vw;height:80vw;max-width:1000px;max-height:1000px;background:radial-gradient(circle,rgba(226,83,27,.22),transparent 60%);pointer-events:none}
+.bar3d .txt{position:relative;z-index:2;padding:0 0 0 max(5vw,18px);pointer-events:none}
+.bar3d .txt>*{pointer-events:auto}
+.bar3d .lbl{color:#b5a38c}
+.bar3d .lb{display:flex;align-items:baseline;gap:10px;margin:10px 0 6px;font:400 clamp(84px,12vw,180px)/.9 Anton,Impact,sans-serif;font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap}
+.bar3d .lb small{font:700 26px "Barlow Condensed",sans-serif;color:#e2531b}
+.bar3d .steps3{list-style:none;margin:18px 0 26px;padding:0;max-width:34ch}
+.bar3d .steps3 li{padding:10px 0 10px 16px;border-left:3px solid rgba(243,232,214,.15);color:#8d7c68;font:700 22px/1.15 "Barlow Condensed",sans-serif;text-transform:uppercase;transition:color .4s,border-color .4s}
+.bar3d .steps3 li.on{color:#fff;border-color:#e2531b}
+.bar3d .steps3 li span{display:block;font:400 15px/1.4 Barlow,sans-serif;text-transform:none;color:inherit;opacity:.8;margin-top:2px}
+.bar3d .cta3{opacity:0;transform:translateY(16px);transition:opacity .5s,transform .5s}
+.bar3d .cta3.on{opacity:1;transform:none}
+.bar3d .hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font:600 13px Barlow,sans-serif;color:#8d7c68;z-index:2}
+@media(max-width:860px){.bar3d .stick{grid-template-columns:1fr;align-items:end}.bar3d .txt{padding:0 18px 70px;background:linear-gradient(transparent,rgba(18,12,8,.92) 35%)}.bar3d .lb{font-size:clamp(72px,22vw,120px)}.bar3d .steps3 li{font-size:18px;padding:6px 0 6px 12px}.bar3d .steps3 li span{display:none}}
+@media(prefers-reduced-motion:reduce){.bar3d{height:auto}.bar3d .stick{position:relative}.bar3d .cta3{opacity:1;transform:none}}
+/* tilt */
+.tilt{transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.7,.2,1);will-change:transform}
+.tilt .shine{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.22),transparent 55%);opacity:0;transition:opacity .3s;z-index:3}
+.tilt:hover .shine{opacity:1}
+.shot .f{position:relative}
 .rv{opacity:0;transform:translateY(24px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
@@ -215,7 +240,7 @@ dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
 
 <nav class="nav" id="nav"><div class="wrap">
   <a class="logo" href="#top"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="10 0 46 70"><defs><linearGradient id="hg1" x1="0" y1="0" x2="1" y2=".4"><stop offset="0" stop-color="#9c6418"/><stop offset=".45" stop-color="#ffd36a"/><stop offset=".7" stop-color="#e9a93a"/><stop offset="1" stop-color="#8a5512"/></linearGradient><linearGradient id="hr1" x1="0" x2="1"><stop offset="0" stop-color="#7d140c"/><stop offset=".6" stop-color="#c8281e"/><stop offset="1" stop-color="#9a1c12"/></linearGradient><mask id="hm1"><rect width="64" height="64" fill="#fff"/><path d="M27 32.5 41.5 36.5 42 43 31.5 40.5zM46.5 35.8 53 34l-.5 6-5.2 2.2z"/><path d="M41 48.5 44 51l2.8-3L49 64h-9z"/></mask></defs><g transform="translate(33 0) scale(.86 1.05) translate(-33 0)"><path fill="url(#hr1)" d="M44 19.5C49 13 50.5 7 48 1.5 37-1 21 .5 12.5 7 8.5 11.5 7.5 17.5 9.5 23.5 19 17 33 15.5 44 19.5z"/><g fill="none" stroke="#5e0e08" stroke-width=".9" stroke-linecap="round" opacity=".8"><path d="M47.5 5C46 10 44 14 41.5 18M42 2.5c-.5 5-2 10-4.5 15M36 2c-.5 5-1.5 10-3 15M29.5 2.3c-.3 5-1 10-1.8 14.5M23.5 3.3c0 4.8-.6 9.6-1.5 14M18 5.5c.3 4.5-.2 9-1.2 13.5M13.5 9c.6 4 .4 8-.4 12"/></g></g><g transform="translate(33 18) scale(.8 1.13) translate(-33 -18)"><path fill="#f0b84a" d="M13 24.5c8-7 22-9.5 32-5.5l-1.6 3.8C34 19.5 22 21 15.5 28z"/><g mask="url(#hm1)"><path fill="url(#hg1)" d="M12 47V31c0-8.5 9-13 21-13 11.5 0 21 6 21 15.5V47l-4.5 9.5-3-8.5L44 50l-6.5 13.5L29 56c-5-1-9-3.5-11.5-6.5z"/><path fill="none" stroke="#6b4210" stroke-width="1.5" d="M12.5 30.5C21 27 39 28.5 53.8 32.3"/><path fill="none" stroke="#6b4210" stroke-width="1" opacity=".6" d="M47 37.5 44.5 49"/></g></g></svg>PANTHEON<small>Barbell Club · Austin</small></a>
-  <div class="links"><a href="#gym">The gym</a><a href="#amenities">Amenities</a><a href="#memberships">Memberships</a><a href="#classes">Classes</a><a href="#faq">FAQ</a></div>
+  <div class="links"><a href="#gym">The gym</a><a href="#bar3d">Load the bar</a><a href="#amenities">Amenities</a><a href="#memberships">Memberships</a><a href="#classes">Classes</a><a href="#faq">FAQ</a></div>
   <a class="btn red" data-call href="#"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span class="pn" data-num></span></a>
 </div></nav>
 
@@ -257,6 +282,25 @@ dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
   </div>
   <div class="pic rv"><img src="img/pull.jpg" alt="Athlete doing pull ups in a dark gym" loading="lazy"><span class="tag">Sculpt the classic</span></div>
 </div></section>
+
+<section class="bar3d" id="bar3d" aria-label="Load the bar">
+  <div class="stick">
+    <div class="glow"></div>
+    <canvas id="barCanvas" aria-hidden="true"></canvas>
+    <div class="txt">
+      <span class="lbl">Load the bar</span>
+      <div class="lb"><span id="lbNum">45</span><small>LB</small></div>
+      <ol class="steps3" id="steps3">
+        <li data-w="135">135. Start where you are<span>Day one comes with a free physique assessment and a coach.</span></li>
+        <li data-w="225">225. Earn the second plate<span>Classes, sauna and cold plunge keep you coming back.</span></li>
+        <li data-w="315">315. Become a regular<span>Arms Day, Leg Day and the posing clinic every week.</span></li>
+        <li data-w="405">405. Join the Pantheon<span>Contest prep and a stage every April.</span></li>
+      </ol>
+      <div class="ctas cta3" id="cta3"><a class="btn red" data-call href="#">Call to join</a><button class="btn out" style="color:#f3e8d6" data-contact>Book a free tour</button></div>
+    </div>
+    <span class="hint" id="hint3">Scroll to load the bar</span>
+  </div>
+</section>
 
 <section class="sec alt" id="amenities"><div class="wrap">
   <div class="head"><h2 class="rv">Amenities</h2><p class="rv">Everything included with every membership, unless marked as Club or Pro.</p></div>
@@ -329,6 +373,7 @@ dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
   <div class="note" id="copied"></div>
 </div></dialog>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
   // ===== Set your demo phone number here =====
@@ -424,6 +469,142 @@ dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
     if (!open) document.querySelector('[data-dot]').classList.add('off');
   } catch {}
   show(today);
+
+
+  // ===== 3D barbell =====
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sec3 = document.getElementById('bar3d'), cv = document.getElementById('barCanvas');
+  const lbNum = document.getElementById('lbNum'), stepEls = [...document.querySelectorAll('#steps3 li')], cta3 = document.getElementById('cta3'), hint3 = document.getElementById('hint3');
+  let prog3 = reduce ? 1 : 0;
+  const setUI = p => {
+    const plates = Math.min(4, p * 4.4);
+    const full = Math.floor(plates + .001);
+    lbNum.textContent = 45 + 90 * full;
+    stepEls.forEach((li,i) => li.classList.toggle('on', i < full));
+    cta3.classList.toggle('on', full >= 4);
+    hint3.style.opacity = p > .05 ? 0 : 1;
+  };
+  if (window.THREE) {
+    try {
+      const T = THREE;
+      const renderer = new T.WebGLRenderer({canvas:cv, antialias:true, alpha:true});
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.outputEncoding = T.sRGBEncoding;
+      renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = .9;
+      const scene = new T.Scene();
+      const cam = new T.PerspectiveCamera(32, 1, .1, 200);
+      // studio environment for chrome reflections
+      const ec = document.createElement('canvas'); ec.width = 512; ec.height = 256;
+      const g = ec.getContext('2d');
+      const gr = g.createLinearGradient(0,0,0,256);
+      gr.addColorStop(0,'#fff3dd'); gr.addColorStop(.35,'#8a6a4a'); gr.addColorStop(.5,'#2a1a10'); gr.addColorStop(1,'#0a0604');
+      g.fillStyle = gr; g.fillRect(0,0,512,256);
+      g.fillStyle = 'rgba(255,240,220,.95)'; g.fillRect(60,40,90,30); g.fillRect(330,30,120,24);
+      g.fillStyle = 'rgba(226,83,27,.8)'; g.fillRect(0,150,512,10);
+      const et = new T.CanvasTexture(ec); et.mapping = T.EquirectangularReflectionMapping; et.encoding = T.sRGBEncoding;
+      const pm = new T.PMREMGenerator(renderer);
+      scene.environment = pm.fromEquirectangular(et).texture;
+      scene.add(new T.AmbientLight(0xffffff, .25));
+      const key = new T.DirectionalLight(0xffe2c0, 2.2); key.position.set(5,8,6); scene.add(key);
+      const rim = new T.DirectionalLight(0xe2531b, 1.6); rim.position.set(-6,2,-5); scene.add(rim);
+
+      const chrome = new T.MeshStandardMaterial({color:0xdddddd, metalness:1, roughness:.18});
+      const knurl = new T.MeshStandardMaterial({color:0xb8b8b8, metalness:1, roughness:.45});
+      const rubber = new T.MeshStandardMaterial({color:0x7a0f08, metalness:0, roughness:.5, envMapIntensity:.35});
+      const rubberEdge = new T.MeshStandardMaterial({color:0x4d0904, metalness:0, roughness:.7, envMapIntensity:.25});
+      const bar = new T.Group(); scene.add(bar);
+      const cyl = (r, len, mat, x=0, seg=48) => { const m = new T.Mesh(new T.CylinderGeometry(r, r, len, seg), mat); m.rotation.z = Math.PI/2; m.position.x = x; bar.add(m); return m; };
+      cyl(.14, 13, knurl);
+      [-1,1].forEach(sd => {
+        cyl(.36, .35, chrome, sd*6.7);          // collar
+        cyl(.55, .12, chrome, sd*6.95);         // flange
+        cyl(.25, 4.6, chrome, sd*9.3);          // sleeve
+        cyl(.3, .15, chrome, sd*11.55);         // end cap
+      });
+      // plates: 4 per side
+      const plates = [];
+      const plateGeo = new T.CylinderGeometry(2.25, 2.25, .5, 72);
+      const lipGeo = new T.TorusGeometry(2.2, .07, 12, 72);
+      const hubGeo = new T.CylinderGeometry(.62, .62, .54, 40);
+      for (let i = 0; i < 4; i++) [-1,1].forEach(sd => {
+        const pg = new T.Group();
+        const body = new T.Mesh(plateGeo, [rubberEdge, rubber, rubber]); body.rotation.z = Math.PI/2; pg.add(body);
+        [-1,1].forEach(f => { const lip = new T.Mesh(lipGeo, rubberEdge); lip.rotation.y = Math.PI/2; lip.position.x = f*.26; pg.add(lip); });
+        const hub = new T.Mesh(hubGeo, chrome); hub.rotation.z = Math.PI/2; pg.add(hub);
+        const home = sd * (7.35 + i * .56);
+        pg.userData = {i, sd, home};
+        bar.add(pg); plates.push(pg);
+      });
+      bar.rotation.set(.18, -.55, .04);
+
+      let narrow = false;
+      const size = () => {
+        const w = cv.clientWidth, h = cv.clientHeight;
+        renderer.setSize(w, h, false);
+        cam.aspect = w / h;
+        narrow = w < 860;
+        if (narrow) { cam.position.set(0, 6, 70); cam.lookAt(0, -10.5, 0); }
+        else { cam.position.set(-7.5, 2.5, 38); cam.lookAt(-7.5, .3, 0); }
+        cam.updateProjectionMatrix();
+      };
+      new ResizeObserver(size).observe(cv); size();
+
+      let vis = false, t0 = performance.now(), sm = prog3;
+      const frame = now => {
+        if (!vis) return;
+        const t = (now - t0) / 1000;
+        sm += (prog3 - sm) * .12;
+        const loaded = Math.min(4, sm * 4.4);
+        plates.forEach(pl => {
+          const {i, sd, home} = pl.userData;
+          const k = Math.max(0, Math.min(1, loaded - i));
+          const e = 1 - Math.pow(1 - k, 3);
+          pl.position.x = home + sd * (1 - e) * 2;
+          pl.position.y = (1 - e) * 10;
+          pl.visible = k > 0.001;
+          pl.rotation.x = (1 - e) * 1.4 * sd;
+        });
+        bar.rotation.y = (narrow ? -1.05 : -.6) + sm * (narrow ? .5 : .9) + (reduce ? 0 : Math.sin(t * .4) * .05);
+        bar.rotation.x = .18 + (reduce ? 0 : Math.sin(t * .6) * .03);
+        bar.position.y = reduce ? 0 : Math.sin(t * .8) * .12;
+        renderer.render(scene, cam);
+        requestAnimationFrame(frame);
+      };
+      new IntersectionObserver(es => { const was = vis; vis = es[0].isIntersecting; if (vis && !was) requestAnimationFrame(frame); }).observe(sec3);
+    } catch (err) { cv.style.display = 'none'; }
+  } else { cv.style.display = 'none'; }
+  const onScroll3 = () => {
+    if (reduce) { setUI(1); return; }
+    const r = sec3.getBoundingClientRect();
+    const span = sec3.offsetHeight - innerHeight;
+    prog3 = Math.max(0, Math.min(1, -r.top / span));
+    setUI(prog3);
+  };
+  addEventListener('scroll', onScroll3, {passive:true}); onScroll3();
+
+  // ===== hero depth =====
+  const heroImg = document.querySelector('.hero img'), heroCopy = document.querySelector('.hero .copy');
+  if (!reduce) addEventListener('scroll', () => {
+    const y = Math.min(scrollY, innerHeight);
+    heroImg.style.translate = `0 ${y * .35}px`;
+    heroCopy.style.translate = `0 ${y * -.12}px`;
+    heroCopy.style.opacity = 1 - y / (innerHeight * .9);
+  }, {passive:true});
+
+  // ===== 3D tilt =====
+  if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.plan, .shot .f').forEach(el => {
+      el.classList.add('tilt');
+      if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+      const sh = document.createElement('span'); sh.className = 'shine'; el.appendChild(sh);
+      el.addEventListener('pointermove', e => {
+        const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        el.style.transform = `perspective(900px) rotateX(${(.5 - y) * 10}deg) rotateY(${(x - .5) * 12}deg) translateZ(8px)`;
+        el.style.setProperty('--gx', x * 100 + '%'); el.style.setProperty('--gy', y * 100 + '%');
+      });
+      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+    });
+  }
 
   document.querySelectorAll('[data-call]').forEach(a => a.href = tel);
   document.querySelectorAll('[data-num]').forEach(s => s.textContent = PHONE);
